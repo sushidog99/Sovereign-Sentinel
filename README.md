@@ -2,6 +2,9 @@
 
 Local-first Ubuntu security intelligence console combining real-time vulnerability feeds (CISA KEV, NIST NVD 2.0, arXiv `cs.CR`/`cs.AI`, Hacker News/CISA wire, and direct-HTTPS cybersecurity equities), host exposure scanning, SQLite longitudinal signal memory (`14-day` half-life), empirical *p(doom)* coexistence-cliff modeling ([arXiv:2611.25393](https://arxiv.org/abs/2611.25393)), and local Ollama token logprobs inspection.
 
+## Live Demo
+https://ollama-ai-sovereign-sentinel-4874.ai.studio/
+
 ## Features
 
 - **Real Intelligence Feeds + SQLite Persistence (`data/sentinel.db`)**: Pulls live vulnerability advisories, papers, and news via allowlisted Node endpoints—optionally routed over local Tor SOCKS5 (`127.0.0.1:9050`)—while fetching public equity quotes over direct HTTPS to avoid exit-node rate limits.
