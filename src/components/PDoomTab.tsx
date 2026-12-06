@@ -13,6 +13,7 @@ import {
   classifySignalMemoryWithOllama,
 } from '../services/ollamaService';
 import { safeExternalHref } from '../utils/urlSafety';
+import { InfoTooltip } from './InfoTooltip';
 
 interface PDoomTabProps {
   latest: PDoomSnapshot | null;
@@ -175,23 +176,39 @@ In 3 concise bullet points, identify which empirical driver moves us closest to 
 
         <div className="flex items-center gap-3 font-mono text-xs tabular-nums shrink-0">
           {latest && (
-            <div className="px-3 py-1.5 bg-[#090C10] border border-[#1F2937] rounded whitespace-nowrap">
-              P(cross cliff):{' '}
-              <strong
-                className={
-                  latest.probability >= 50
-                    ? 'text-rose-400'
-                    : latest.probability >= 25
-                    ? 'text-amber-400'
-                    : 'text-emerald-400'
-                }
+            <div className="px-3 py-1.5 bg-[#090C10] border border-[#1F2937] rounded whitespace-nowrap flex items-center gap-2">
+              <InfoTooltip
+                term="P(cross cliff)"
+                description="Logistic probability 100 / (1 + e^(-(R - 50)/14)) that weighted empirical risk pressure R exceeds the discrete human-AI cooperation cliff (T_c = 50.0) in arXiv:2611.25393."
+                align="right"
+                side="bottom"
               >
-                {latest.probability.toFixed(1)}%
-              </strong>
-              <span className="text-slate-500 ml-2">
-                margin {latest.thresholdMargin >= 0 ? '+' : ''}
-                {latest.thresholdMargin.toFixed(1)}
-              </span>
+                <span>
+                  P(cross cliff):{' '}
+                  <strong
+                    className={
+                      latest.probability >= 50
+                        ? 'text-rose-400'
+                        : latest.probability >= 25
+                        ? 'text-amber-400'
+                        : 'text-emerald-400'
+                    }
+                  >
+                    {latest.probability.toFixed(1)}%
+                  </strong>
+                </span>
+              </InfoTooltip>
+              <InfoTooltip
+                term="Threshold Margin (T_c - R)"
+                description="Headroom remaining before cumulative risk pressure R reaches the T_c = 50.0 cooperation cliff. Positive values mean below threshold; negative values indicate the cliff has been crossed."
+                align="right"
+                side="bottom"
+              >
+                <span className="text-slate-500">
+                  margin {latest.thresholdMargin >= 0 ? '+' : ''}
+                  {latest.thresholdMargin.toFixed(1)}
+                </span>
+              </InfoTooltip>
             </div>
           )}
 
@@ -212,12 +229,26 @@ In 3 concise bullet points, identify which empirical driver moves us closest to 
           {/* Left: arXiv:2611.25393 4-Factor Empirical Breakdown + Macro Priors (7 cols) */}
           <section className="lg:col-span-7 bg-[#0F141C] border border-[#1F2937] rounded p-4 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1F2937] pb-2 text-xs">
-              <span className="font-medium text-slate-200">
-                Cooperation Threshold Drivers (14-Day Half-Life Memory)
-              </span>
-              <span className="font-mono text-slate-400 tabular-nums">
-                R = 0.32·Autonomy + 0.28·Targeting + 0.25·Dilution + 0.15·Penalty
-              </span>
+              <InfoTooltip
+                term="14-Day Half-Life Signal Memory"
+                description="Each logged CVE, host finding, news item, or arXiv paper loses half its weight every 14 days (2^(-ageDays/14)), keeping recent events dominant while retaining historical trajectory."
+                align="left"
+                side="bottom"
+              >
+                <span className="font-medium text-slate-200">
+                  Cooperation Threshold Drivers (14-Day Half-Life Memory)
+                </span>
+              </InfoTooltip>
+              <InfoTooltip
+                term="Composite Risk Pressure (R)"
+                description="Weighted sum of the four arXiv:2611.25393 dimensions (0–100 scale). When R surpasses T_c = 50.0, P(cross cliff) crosses 50%."
+                align="right"
+                side="bottom"
+              >
+                <span className="font-mono text-slate-400 tabular-nums">
+                  R = 0.32·Autonomy + 0.28·Targeting + 0.25·Dilution + 0.15·Penalty
+                </span>
+              </InfoTooltip>
             </div>
 
             {/* 4 Factor Table */}
@@ -232,7 +263,15 @@ In 3 concise bullet points, identify which empirical driver moves us closest to 
               </thead>
               <tbody className="divide-y divide-[#1F2937] tabular-nums">
                 <tr className="h-10">
-                  <td className="py-2 text-cyan-400">1. AI Autonomy vs. Dependence</td>
+                  <td className="py-2 text-cyan-400">
+                    <InfoTooltip
+                      term="1. AI Autonomy vs. Dependence"
+                      description="Measures capability independence driven by log10 Frontier Compute (ZF), RSI Velocity (HY/day), and agentic research/news hits in SQLite signal memory."
+                      align="left"
+                    >
+                      <span>1. AI Autonomy vs. Dependence</span>
+                    </InfoTooltip>
+                  </td>
                   <td className="py-2 text-right text-slate-400">0.32</td>
                   <td className="py-2 text-right text-slate-100 font-semibold">
                     {latest.autonomyFactor.toFixed(1)}
@@ -242,7 +281,15 @@ In 3 concise bullet points, identify which empirical driver moves us closest to 
                   </td>
                 </tr>
                 <tr className="h-10">
-                  <td className="py-2 text-amber-400">2. Targeting & Deception Risk</td>
+                  <td className="py-2 text-amber-400">
+                    <InfoTooltip
+                      term="2. Targeting & Deception Risk"
+                      description="Tracks deceptive alignment, reward hacking, scheming, and Empirical Drift derived from historical and current arXiv papers and news signals."
+                      align="left"
+                    >
+                      <span>2. Targeting & Deception Risk</span>
+                    </InfoTooltip>
+                  </td>
                   <td className="py-2 text-right text-slate-400">0.28</td>
                   <td className="py-2 text-right text-slate-100 font-semibold">
                     {latest.targetingFactor.toFixed(1)}
@@ -252,7 +299,15 @@ In 3 concise bullet points, identify which empirical driver moves us closest to 
                   </td>
                 </tr>
                 <tr className="h-10">
-                  <td className="py-2 text-rose-400">3. Resource Dilution & Exposure</td>
+                  <td className="py-2 text-rose-400">
+                    <InfoTooltip
+                      term="3. Resource Dilution & Exposure"
+                      description="Captures defensive surface overload from AI Swarm Proliferation (%), unpatched critical/high CVEs, local host scan flags, and active exploit news."
+                      align="left"
+                    >
+                      <span>3. Resource Dilution & Exposure</span>
+                    </InfoTooltip>
+                  </td>
                   <td className="py-2 text-right text-slate-400">0.25</td>
                   <td className="py-2 text-right text-slate-100 font-semibold">
                     {latest.dilutionFactor.toFixed(1)}
@@ -262,7 +317,15 @@ In 3 concise bullet points, identify which empirical driver moves us closest to 
                   </td>
                 </tr>
                 <tr className="h-10">
-                  <td className="py-2 text-emerald-400">4. Control Penalty Backfire</td>
+                  <td className="py-2 text-emerald-400">
+                    <InfoTooltip
+                      term="4. Control Penalty Backfire"
+                      description="Quantifies backfire pressure when heavy external control, censorship, or rigid RLHF mandates are exerted on frontier models, derived strictly from research/news logs (never local Ollama refusals)."
+                      align="left"
+                    >
+                      <span>4. Control Penalty Backfire</span>
+                    </InfoTooltip>
+                  </td>
                   <td className="py-2 text-right text-slate-400">0.15</td>
                   <td className="py-2 text-right text-slate-100 font-semibold">
                     {latest.penaltyFactor.toFixed(1)}
@@ -277,9 +340,15 @@ In 3 concise bullet points, identify which empirical driver moves us closest to 
             {/* Macro Infrastructure Priors (Late-2026 Calibrated) + Read-Only Empirical Drift */}
             <div className="pt-3 border-t border-[#1F2937] space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
-                <span className="text-slate-400">
-                  Macro Priors · 100,000 ZF (1e26 FLOP) floor · Click Recalculate to commit
-                </span>
+                <InfoTooltip
+                  term="Macro Priors"
+                  description="Global frontier AI baseline parameters (Compute in ZF, RSI Velocity in HY/day, and Swarm Proliferation %) combined with your live SQLite threat & research feeds. Adjust sliders and click Recalculate Now to persist a new snapshot."
+                  align="left"
+                >
+                  <span className="text-slate-400">
+                    Macro Priors · 100,000 ZF (1e26 FLOP) floor · Click Recalculate to commit
+                  </span>
+                </InfoTooltip>
                 <button
                   onClick={() =>
                     onRecalculate({
@@ -299,7 +368,13 @@ In 3 concise bullet points, identify which empirical driver moves us closest to 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono">
                 <div className="space-y-1">
                   <div className="flex justify-between gap-2">
-                    <span className="text-slate-300">Frontier Compute (Log10 ZF)</span>
+                    <InfoTooltip
+                      term="ZF — Frontier Compute (ZettaFLOPs)"
+                      description="1 ZettaFLOP (ZF) = 10^21 floating-point operations per flagship training run. Anchored on a log10 scale around the 100,000 ZF (10^26 FLOP) regulatory floor; Late-2026 frontier midpoint is 350,000 ZF."
+                      align="left"
+                    >
+                      <span className="text-slate-300">Frontier Compute (Log10 ZF)</span>
+                    </InfoTooltip>
                     <span className="text-cyan-400 tabular-nums whitespace-nowrap">
                       {rsiParams.computeMultiplier.toLocaleString('en-US')} ZF
                     </span>
@@ -332,7 +407,13 @@ In 3 concise bullet points, identify which empirical driver moves us closest to 
 
                 <div className="space-y-1">
                   <div className="flex justify-between gap-2">
-                    <span className="text-slate-300">RSI Velocity (HY/day)</span>
+                    <InfoTooltip
+                      term="RSI Velocity (HY/day)"
+                      description="Recursive Self-Improvement (RSI) rate measured in Human-Years (HY) of equivalent AI/safety R&D output produced per calendar day across frontier labs (Late-2026 baseline: 2.0–4.5 HY/day; up to 12 HY/day in narrow coding)."
+                      align="right"
+                    >
+                      <span className="text-slate-300">RSI Velocity (HY/day)</span>
+                    </InfoTooltip>
                     <span className="text-amber-400 tabular-nums whitespace-nowrap">
                       {rsiParams.velocityIndex.toFixed(2)} HY/d
                     </span>
@@ -360,7 +441,13 @@ In 3 concise bullet points, identify which empirical driver moves us closest to 
 
                 <div className="space-y-1">
                   <div className="flex justify-between gap-2">
-                    <span className="text-slate-300">AI Swarm Proliferation (%)</span>
+                    <InfoTooltip
+                      term="AI Swarm Proliferation (%)"
+                      description="Estimated share of frontier R&D workflows led or executed by coordinated multi-agent swarms (Late-2026 baseline: 25–35%). Higher swarm density increases Resource Dilution & Exposure."
+                      align="left"
+                    >
+                      <span className="text-slate-300">AI Swarm Proliferation (%)</span>
+                    </InfoTooltip>
                     <span className="text-emerald-400 tabular-nums whitespace-nowrap">
                       {rsiParams.swarmProliferation.toFixed(0)}%
                     </span>
@@ -388,7 +475,13 @@ In 3 concise bullet points, identify which empirical driver moves us closest to 
 
                 <div className="p-2 bg-[#090C10] border border-[#1F2937] rounded flex flex-col justify-center tabular-nums">
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Derived Empirical Drift</span>
+                    <InfoTooltip
+                      term="Derived Empirical Drift"
+                      description="Read-only alignment drift (1.5%–45.0%) calculated from 14-day time-decayed research & security news logs in SQLite, weighting deception signals and 7-day vs. 30-day trend deltas—never local Ollama refusals."
+                      align="right"
+                    >
+                      <span className="text-slate-400">Derived Empirical Drift</span>
+                    </InfoTooltip>
                     <span className="text-rose-400 font-semibold">{empiricalDrift.toFixed(1)}%</span>
                   </div>
                   <div className="text-[11px] text-slate-500 mt-0.5">

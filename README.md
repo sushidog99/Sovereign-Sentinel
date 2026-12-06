@@ -15,9 +15,9 @@ https://ollama-ai-sovereign-sentinel-4874.ai.studio/
 
 ## Quick Start (Ubuntu / Linux)
 
-1. **Install dependencies**:
+1. **Install dependencies** inside the cloned repository folder:
    ```bash
-   npm install --legacy-peer-deps
+   npm install --include=dev --legacy-peer-deps
    ```
    *(Or `bun install` if using Bun.)*
 
